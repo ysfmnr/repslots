@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Higher or Lower: Pushups</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111'/%3E%3Cpath d='M32 12l14 20H36v20h-8V32H18z' fill='%2334d399'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0e0e10;--card:#17171a;--line:#2a2a2f;--text:#f4f4f5;--mut:#8b8b93;--gold:#fbbf24;--green:#34d399;--red:#f87171}
+body{background:var(--bg);color:var(--text);font-family:Inter,-apple-system,system-ui,sans-serif;display:flex;justify-content:center;padding:20px 16px 40px}
+.app{width:100%;max-width:440px}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+h1{font-size:20px;font-weight:700;letter-spacing:-.02em}
+.seg{display:flex;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{background:none;border:none;color:var(--mut);font-weight:600;font-size:12px;font-family:inherit;padding:5px 10px;border-radius:7px;cursor:pointer}
+.seg button.on{background:var(--gold);color:#111}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 10px}
+.stat b{display:block;font-size:20px;font-weight:700}
+.stat span{font-size:10px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.table{background:radial-gradient(120% 100% at 50% 0%,#1d3a2e,#122319);border:1px solid #1f3d30;border-radius:18px;padding:18px 12px 16px}
+.cards{display:flex;justify-content:center;align-items:center;gap:18px;margin-bottom:14px}
+.pc{width:112px;height:158px;border-radius:12px;position:relative;font-weight:700}
+.face{background:#fafaf7;color:#111;box-shadow:0 6px 18px rgba(0,0,0,.35);border:1px solid #d9d9d2}
+.face.red{color:#d63a3a}
+.face .c{position:absolute;line-height:1;text-align:center;font-size:22px}
+.face .c small{display:block;font-size:20px;margin-top:2px}
+.face .tl{top:9px;left:10px}.face .br{bottom:9px;right:10px;transform:rotate(180deg)}
+.face .mid{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:58px}
+.back{background:repeating-linear-gradient(45deg,#1f2937,#1f2937 6px,#273449 6px,#273449 12px);border:3px solid #fafaf7;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.flip{animation:flip .45s}
+@keyframes flip{0%{transform:rotateY(90deg)}100%{transform:rotateY(0)}}
+.shake{animation:shake .4s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.odds{display:flex;justify-content:center;gap:10px;font-size:12px;color:#a5c4b4;margin-bottom:12px;min-height:16px}
+.guess{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.guess button{padding:16px;border:none;border-radius:14px;font-weight:800;font-size:17px;font-family:inherit;cursor:pointer;color:#111;background:var(--gold)}
+.guess button.lo{background:#93c5fd}
+.guess button:active{transform:scale(.98)}
+.guess button:disabled{opacity:.35;cursor:default}
+.msg{text-align:center;font-size:14px;color:#c6ddd0;margin-top:12px;min-height:20px}
+.msg b{color:#fff}
+.pen{margin-top:14px;background:var(--card);border:1px solid var(--red);border-radius:16px;padding:16px;display:none}
+.pen.show{display:block}
+.pen .t{text-align:center;color:var(--mut);font-size:14px;margin-bottom:10px}
+.pen .t b{color:var(--red)}
+.tap{width:100%;border:2px dashed var(--line);background:#101012;color:var(--text);border-radius:16px;padding:16px;cursor:pointer;font-family:inherit;user-select:none}
+.tap:active{background:#18181b}
+.tap .big{font-size:56px;font-weight:800;line-height:1;color:var(--red)}
+.tap .sm{font-size:12px;color:var(--mut);margin-top:6px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.acts{display:flex;gap:8px;margin-top:10px}
+.acts button{flex:1;padding:12px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--text);font-weight:600;font-size:14px;font-family:inherit;cursor:pointer}
+.acts .ok{background:var(--green);border-color:var(--green);color:#052e1c}
+.acts button:disabled{opacity:.4;cursor:default}
+.end{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;text-align:center;display:none}
+.end.show{display:block}
+.end h2{font-size:20px;margin-bottom:6px}
+.end p{color:var(--mut);font-size:14px;line-height:1.6;margin-bottom:12px}
+.end button{padding:12px 22px;border:none;border-radius:12px;background:var(--gold);color:#111;font-weight:800;font-size:15px;font-family:inherit;cursor:pointer}
+.opt{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:13px;color:var(--mut)}
+.opt label{display:flex;align-items:center;gap:6px;cursor:pointer}
+h3{font-size:12px;color:var(--mut);font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin:24px 0 8px}
+.hist div{display:flex;justify-content:space-between;padding:9px 2px;border-bottom:1px solid var(--line);font-size:14px}
+.hist span{color:var(--mut)}
+.foot{margin-top:20px;text-align:center}
+.foot button{background:none;border:none;color:var(--mut);font-size:12px;font-family:inherit;cursor:pointer;margin:0 8px;text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top"><h1>Higher or lower</h1><div class="seg" id="diff"></div></div>
+  <div class="stats">
+    <div class="stat"><b id="sReps">0</b><span>Pushups</span></div>
+    <div class="stat"><b id="sStreak">0</b><span>Streak</span></div>
+    <div class="stat"><b id="sTok">0</b><span>Passes</span></div>
+    <div class="stat"><b id="sLeft">52</b><span>Cards left</span></div>
+  </div>
+
+  <div class="table">
+    <div class="cards"><div class="pc face" id="cardNow"></div><div class="pc back" id="cardNext"></div></div>
+    <div class="odds" id="odds"></div>
+    <div class="guess"><button class="hi" id="hi">Higher</button><button class="lo" id="lo">Lower</button></div>
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <div class="pen" id="pen">
+    <div class="t" id="penT"></div>
+    <button class="tap" id="tap"><div class="big" id="penLeft">0</div><div class="sm">Tap for each pushup</div></button>
+    <div class="acts"><button id="usePass">Use a pass</button><button class="ok" id="penDone">Done</button></div>
+  </div>
+
+  <div class="end" id="end"><h2>Deck finished</h2><p id="endP"></p><button id="again">New deck</button></div>
+
+  <div class="opt">
+    <label><input type="checkbox" id="oddsChk" checked> Show odds</label>
+    <span>Right 3 in a row earns a pass</span>
+  </div>
+
+  <h3>Past decks</h3>
+  <div class="hist" id="hist"></div>
+  <div class="foot"><button onclick="exportData()">Export</button><button onclick="resetAll()">Reset data</button></div>
+</div>
+
+<script>
+const KEY='hilo_pushups_v1';
+const SUITS=['♠','♥','♦','♣'], RANKS=['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
+const MULT={easy:.5,normal:1,hard:2};
+let S=load();
+let g=S.game;           // current game
+let penalty=0, busy=false;
+
+function load(){
+  try{ const r=JSON.parse(localStorage.getItem(KEY)); if(r&&r.hist) return r; }catch(e){}
+  return {hist:[],game:null,diff:'normal',odds:true};
+}
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+function newDeck(){
+  const d=[]; for(let s=0;s<4;s++) for(let r=0;r<13;r++) d.push({r,s});
+  for(let i=d.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [d[i],d[j]]=[d[j],d[i]]; }
+  return d;
+}
+function newGame(){
+  g={deck:newDeck(),i:0,streak:0,best:0,tokens:0,reps:0,right:0,wrong:0,pushes:0,penalty:0};
+  S.game=g; penalty=0; save();
+}
+const val=c=>c.r===12?11:c.r>=9?10:c.r+2;      // pushup value
+const rankName=c=>RANKS[c.r];
+const isRed=c=>c.s===1||c.s===2;
+
+function cardHTML(c){
+  const n=rankName(c), s=SUITS[c.s];
+  return `<div class="c tl">${n}<small>${s}</small></div><div class="mid">${s}</div><div class="c br">${n}<small>${s}</small></div>`;
+}
+function showNow(anim){
+  const el=document.getElementById('cardNow'); el.className='pc face'+(isRed(g.deck[g.i])?' red':'')+(anim?' flip':'');
+  el.innerHTML=cardHTML(g.deck[g.i]);
+}
+function showNext(c,anim){
+  const el=document.getElementById('cardNext');
+  if(!c){ el.className='pc back'; el.innerHTML=''; return; }
+  el.className='pc face'+(isRed(c)?' red':'')+(anim?' flip':''); el.innerHTML=cardHTML(c);
+}
+function oddsNow(){
+  const cur=g.deck[g.i], rest=g.deck.slice(g.i+1); if(!rest.length) return null;
+  const hi=rest.filter(c=>c.r>cur.r).length, lo=rest.filter(c=>c.r<cur.r).length, eq=rest.length-hi-lo;
+  return {hi:Math.round(hi/rest.length*100),lo:Math.round(lo/rest.length*100),eq:Math.round(eq/rest.length*100)};
+}
+function render(){
+  document.getElementById('sReps').textContent=g.reps;
+  document.getElementById('sStreak').textContent=g.streak;
+  document.getElementById('sTok').textContent=g.tokens;
+  document.getElementById('sLeft').textContent=g.deck.length-g.i-1;
+  const o=oddsNow(), oe=document.getElementById('odds');
+  oe.textContent=(S.odds&&o)?`Higher ${o.hi}%  ·  Lower ${o.lo}%  ·  Same ${o.eq}%`:'';
+  document.getElementById('oddsChk').checked=S.odds;
+  document.getElementById('diff').innerHTML=Object.keys(MULT).map(k=>`<button data-k="${k}" class="${S.diff===k?'on':''}">${k[0].toUpperCase()+k.slice(1)}</button>`).join('');
+  document.querySelectorAll('#diff button').forEach(b=>b.onclick=()=>{ if(penalty||busy) return; S.diff=b.dataset.k; save(); render(); });
+  const over=g.i>=g.deck.length-1;
+  const lock=!!penalty||busy||over;
+  document.getElementById('hi').disabled=lock; document.getElementById('lo').disabled=lock;
+  document.getElementById('hist').innerHTML=S.hist.length?S.hist.slice().reverse().slice(0,8).map(h=>`<div><div><b>${h.reps}</b> pushups · ${h.right}/${h.right+h.wrong} right</div><span>${new Date(h.t).toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</span></div>`).join(''):'<div><span>No decks finished yet.</span></div>';
+}
+function setMsg(h){ document.getElementById('msg').innerHTML=h; }
+
+function guess(dir){
+  if(penalty||busy||g.i>=g.deck.length-1) return;
+  const cur=g.deck[g.i], nxt=g.deck[g.i+1];
+  busy=true; showNext(nxt,true);
+  setTimeout(()=>{
+    g.i++;
+    let result;
+    if(nxt.r===cur.r){ g.pushes++; g.penalty=0; result='push'; }
+    else if((dir==='hi'&&nxt.r>cur.r)||(dir==='lo'&&nxt.r<cur.r)){ result='right'; }
+    else result='wrong';
+    if(result==='right'){
+      g.right++; g.streak++; g.best=Math.max(g.best,g.streak);
+      let extra='';
+      if(g.streak%3===0){ g.tokens++; extra=' You earned a pass.'; }
+      setMsg(`<b>Right.</b> ${rankName(nxt)} ${SUITS[nxt.s]}.${extra}`);
+    } else if(result==='push'){
+      setMsg(`<b>Same rank.</b> No penalty, streak holds.`);
+    } else {
+      busy=false; g.wrong++; g.streak=0;
+      const reps=Math.max(1,Math.round(val(nxt)*MULT[S.diff]));
+      penalty=reps; g.penalty=reps;
+      document.getElementById('cardNext').classList.add('shake');
+      setMsg(`<b>Wrong.</b> It was ${rankName(nxt)} ${SUITS[nxt.s]}.`);
+      showPenalty();
+    }
+    save();
+    setTimeout(()=>{ if(!penalty) advance(); },result==='wrong'?0:550);
+    render();
+  },460);
+}
+function advance(){
+  busy=false; showNow(true); showNext(null);
+  if(g.i>=g.deck.length-1) finish(); else render();
+}
+function showPenalty(){
+  document.getElementById('pen').classList.add('show');
+  document.getElementById('penT').innerHTML=`Do <b>${penalty}</b> pushups`;
+  document.getElementById('penLeft').textContent=penalty;
+  document.getElementById('usePass').textContent='Use a pass ('+g.tokens+')';
+  document.getElementById('usePass').disabled=g.tokens<1;
+}
+function tap(){
+  if(!penalty) return;
+  penalty--; document.getElementById('penLeft').textContent=penalty;
+  g.reps++; document.getElementById('sReps').textContent=g.reps;
+  if(navigator.vibrate) try{ navigator.vibrate(10); }catch(e){}
+  if(penalty===0) closePenalty();
+  save();
+}
+function doneAll(){ if(!penalty) return; g.reps+=penalty; penalty=0; closePenalty(); save(); }
+function usePass(){ if(!penalty||g.tokens<1) return; g.tokens--; penalty=0; setMsg('<b>Pass used.</b> Penalty cancelled.'); closePenalty(); save(); }
+function closePenalty(){ document.getElementById('pen').classList.remove('show'); g.penalty=0; advance(); }
+
+function finish(){
+  const e=document.getElementById('end'); e.classList.add('show');
+  document.getElementById('endP').innerHTML=`${g.reps} pushups<br>${g.right} right, ${g.wrong} wrong${g.pushes?`, ${g.pushes} same`:''}<br>Best streak ${g.best}`;
+  document.getElementById('hi').disabled=true; document.getElementById('lo').disabled=true;
+  if(!g.logged){ g.logged=true; S.hist.push({t:Date.now(),reps:g.reps,right:g.right,wrong:g.wrong,best:g.best}); save(); }
+  render();
+}
+function exportData(){
+  const b=new Blob([JSON.stringify(S,null,2)],{type:'application/json'}), u=URL.createObjectURL(b), a=document.createElement('a');
+  a.href=u; a.download='hilo-pushups.json'; a.click(); URL.revokeObjectURL(u);
+}
+function resetAll(){ if(confirm('Delete all past decks and the current game?')){ S={hist:[],game:null,diff:S.diff,odds:S.odds}; newGame(); start(); } }
+function start(){
+  document.getElementById('end').classList.remove('show'); document.getElementById('pen').classList.remove('show');
+  penalty=0; showNow(false); showNext(null); setMsg('Will the next card be higher or lower?'); render();
+  if(g.i>=g.deck.length-1) finish();
+}
+
+document.getElementById('hi').onclick=()=>guess('hi');
+document.getElementById('lo').onclick=()=>guess('lo');
+document.getElementById('tap').onclick=tap;
+document.getElementById('penDone').onclick=doneAll;
+document.getElementById('usePass').onclick=usePass;
+document.getElementById('again').onclick=()=>{ newGame(); start(); };
+document.getElementById('oddsChk').onchange=e=>{ S.odds=e.target.checked; save(); render(); };
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowUp'||e.key==='h') guess('hi'); else if(e.key==='ArrowDown'||e.key==='l') guess('lo');
+  else if(e.code==='Space'&&penalty){ e.preventDefault(); tap(); }
+});
+
+if(!g||!g.deck) newGame();
+if(g.penalty>0){ penalty=g.penalty; start(); showPenalty(); } else start();
+</script>
+</body>
+</html>
